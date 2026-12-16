@@ -1,0 +1,6 @@
+{
+  "name": "SiteBridge AI",
+  "description": "DSGVO-konforme Embedded Intelligence für Tankstellen und Petrochemie – hardware-basierte künstliche Intelligenz direkt im Sensor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

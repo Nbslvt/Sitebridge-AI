@@ -1,11 +1,30 @@
-<div align="center">
+# SiteBridge AI — Embedded Intelligence Webpage
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Produktionsreifes React-, TypeScript- und Vite-Webprojekt für **SiteBridge AI** (DSGVO-konforme Embedded Intelligence für Tankstellen & Petrochemie), vorbereitet für das Publishing über **GitHub Pages**.
 
-  <h1>Built with AI Studio</h2>
+## Lokale Entwicklung
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+```bash
+npm install
+npm run dev
+```
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Produktions-Build
 
-</div>
+```bash
+npm run build
+```
+
+Die statischen Dateien werden nach `dist/` erzeugt und verwenden relative Pfade (`base: './'`), sodass die Website sowohl auf einer eigenen Domain als auch unter einem GitHub-Pages-Unterpfad (`https://<username>.github.io/<repository>/`) funktioniert.
+
+## Enthaltene Einsatz-Aufnahmen (`public/assets/`)
+
+- `public/assets/frame-00-10.jpg`
+- `public/assets/frame-00-20.jpg`
+- `public/assets/frame-00-35.jpg`
+- `public/assets/frame-00-48.jpg`
+- `public/assets/frame-01-10.jpg`
+
+## GitHub Pages Publishing
+
+Das Repository enthält den Workflow `.github/workflows/deploy.yml`. Nach dem Push auf `main` unter **Settings → Pages → Source: GitHub Actions** aktivieren – die Seite wird anschließend automatisch gebaut und veröffentlicht.

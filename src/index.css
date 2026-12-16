@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-eng-navy: #0B192C;
+  --color-eng-slate: #F4F7FA;
+  --color-eng-border: #DCE3EC;
+  --color-eng-blue: #0066FF;
+  --color-eng-cyan: #009EE3;
+  --color-eng-ink: #0F172A;
+  --color-eng-muted: #475569;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-padding-top: 4.5rem;
+  }
+}
