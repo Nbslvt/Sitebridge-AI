@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Check, Copy, Mail } from 'lucide-react';
 
 const CONTACT_EMAIL = 'sukram@gmx-topmail.de';
-const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT_EMAIL}`;
+const FORMSUBMIT_ENDPOINT = 'https://formsubmit.co/ajax/d7a83f7d7c87c017e3a6097dd8923f2e';
 
 const FOCUS_AREAS = [
   'Vorausschauende Arbeitssicherheit (HSSE)',
