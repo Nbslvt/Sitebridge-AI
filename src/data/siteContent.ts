@@ -282,7 +282,6 @@ export const LEGAL_TEXTS: Record<LegalDocType, LegalDocument> = {
       {
         heading: 'Kontaktaufnahme (§ 5 Abs. 1 Nr. 2 DDG)',
         lines: [
-          'E-Mail: sukram@gmx-topmail.de',
           'Unmittelbare elektronische Kontaktaufnahme: Über das Anfrageformular „Machbarkeitsbewertung anfragen“ auf dieser Website',
         ],
       },
@@ -327,7 +326,7 @@ export const LEGAL_TEXTS: Record<LegalDocType, LegalDocument> = {
           'SiteBridge AI UG (haftungsbeschränkt)',
           'Lindentalweg 16, 44388 Dortmund, Deutschland',
           'Vertreten durch die Geschäftsführer: Michael Heine, Markus Lechthaler',
-          'E-Mail: sukram@gmx-topmail.de · Handelsregister: Amtsgericht Dortmund, HRB 39206',
+          'Handelsregister: Amtsgericht Dortmund, HRB 39206',
         ],
       },
       {
@@ -353,7 +352,7 @@ export const LEGAL_TEXTS: Record<LegalDocType, LegalDocument> = {
       {
         heading: '5. Kontaktaufnahme & Machbarkeitsbewertung (Art. 6 Abs. 1 lit. b / f DSGVO)',
         lines: [
-          'Wenn Sie uns über das Formular „Technische Machbarkeitsbewertung anfragen“ oder per E-Mail an sukram@gmx-topmail.de kontaktieren, werden Ihre angegebenen Daten (Unternehmen, Ansprechpartner, geschäftliche E-Mail, Branche, gewählte Schwerpunkte und Beschreibung) zur Bearbeitung Ihrer Anfrage und zur Anbahnung einer Geschäftsbeziehung verarbeitet.',
+          'Wenn Sie uns über das Formular „Technische Machbarkeitsbewertung anfragen“ oder per E-Mail kontaktieren, werden Ihre angegebenen Daten (Unternehmen, Ansprechpartner, geschäftliche E-Mail, Branche, gewählte Schwerpunkte und Beschreibung) zur Bearbeitung Ihrer Anfrage und zur Anbahnung einer Geschäftsbeziehung verarbeitet.',
           'Für den technischen Versand des statischen Webformulars per E-Mail nutzen wir den Formular-Zustelldienst FormSubmit (formsubmit.co), der die Eingaben verschlüsselt an unsere Kontaktadresse weiterleitet. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen) bzw. Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Beantwortung geschäftlicher Anfragen). Die Daten werden gelöscht, sobald sie für die Erreichung des Zweckes nicht mehr erforderlich sind und keine gesetzlichen Aufbewahrungsfristen entgegenstehen.',
         ],
       },

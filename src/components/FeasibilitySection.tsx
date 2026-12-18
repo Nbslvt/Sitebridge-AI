@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Check, Copy, Mail } from 'lucide-react';
+import { Check, Copy } from 'lucide-react';
 
-const CONTACT_EMAIL = 'sukram@gmx-topmail.de';
 const FORMSUBMIT_ENDPOINT = 'https://formsubmit.co/ajax/d7a83f7d7c87c017e3a6097dd8923f2e';
 
 const FOCUS_AREAS = [
@@ -23,9 +22,8 @@ interface FeasibilitySectionProps {
 }
 
 interface SubmittedPayload {
-  status: 'sent' | 'fallback';
+  status: 'sent' | 'error';
   summary: string;
-  mailtoHref: string;
   plainText: string;
 }
 
@@ -67,15 +65,11 @@ export function FeasibilitySection({ onOpenPrivacy }: FeasibilitySectionProps) {
       `Beschreibung: ${cleanMessage}`,
     ].join('\n');
 
-    const mailtoHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-      subject
-    )}&body=${encodeURIComponent(plainText)}`;
-
     setSubmitting(true);
     setCopied(false);
 
     const controller = new AbortController();
-    let hardTimerId: number | undefined;
+    let timerId: number | undefined;
 
     try {
       const formData = new FormData();
@@ -101,26 +95,24 @@ export function FeasibilitySection({ onOpenPrivacy }: FeasibilitySectionProps) {
 
         const data = (await response.json().catch(() => null)) as {
           success?: string | boolean;
-          message?: string;
         } | null;
 
         return { ok: response.ok, data };
       };
 
-      const timeoutPromise = new Promise<never>((_, reject) => {
-        hardTimerId = window.setTimeout(() => {
+      const guardTimeout = new Promise<never>((_, reject) => {
+        timerId = window.setTimeout(() => {
           controller.abort();
-          reject(new Error('REQUEST_TIMEOUT'));
-        }, 4000);
+          reject(new Error('REQUEST_FAILED'));
+        }, 15000);
       });
 
-      const { ok, data } = await Promise.race([submitRequest(), timeoutPromise]);
+      const { ok, data } = await Promise.race([submitRequest(), guardTimeout]);
 
       if (ok && (data?.success === 'true' || data?.success === true)) {
         setSubmitted({
           status: 'sent',
-          summary: `Vielen Dank, ${cleanName} (${cleanCompany}). Ihre Anfrage wurde direkt an ${CONTACT_EMAIL} gesendet.`,
-          mailtoHref,
+          summary: `Vielen Dank, ${cleanName} (${cleanCompany}). Ihre Anfrage wurde erfolgreich übermittelt – unser Engineering-Team meldet sich kurzfristig bei Ihnen.`,
           plainText,
         });
         setCompany('');
@@ -129,38 +121,24 @@ export function FeasibilitySection({ onOpenPrivacy }: FeasibilitySectionProps) {
         setSector(SECTORS[0]);
         setSelectedFocus([FOCUS_AREAS[0]]);
         setMessage('');
-      } else if (data?.message && data.message.toLowerCase().includes('activat')) {
-        setSubmitted({
-          status: 'fallback',
-          summary: `Erstaktivierung erforderlich: FormSubmit hat einen Aktivierungslink an ${CONTACT_EMAIL} gesendet (bitte auch Spam/Unbekannt-Ordner prüfen und einmalig bestätigen). Alternativ können Sie die Anfrage sofort per E-Mail-Programm absenden:`,
-          mailtoHref,
-          plainText,
-        });
       } else {
         setSubmitted({
-          status: 'fallback',
-          summary: `Die automatische Zustellung an ${CONTACT_EMAIL} konnte nicht bestätigt werden${
-            data?.message ? ` (${data.message})` : ''
-          }. Bitte senden Sie Ihre Anfrage direkt per E-Mail-Programm ab:`,
-          mailtoHref,
+          status: 'error',
+          summary:
+            'Die Anfrage konnte aktuell leider nicht direkt übermittelt werden. Bitte versuchen Sie es in einem Moment erneut.',
           plainText,
         });
       }
-    } catch (error) {
-      const isTimeout =
-        (error instanceof Error && error.message === 'REQUEST_TIMEOUT') ||
-        (error instanceof DOMException && error.name === 'AbortError');
+    } catch {
       setSubmitted({
-        status: 'fallback',
-        summary: isTimeout
-          ? `Der Mail-Dienst (FormSubmit) antwortet aktuell verzögert. Klicken Sie direkt auf „Per E-Mail an ${CONTACT_EMAIL}“, um Ihre Anfrage sofort abzusenden:`
-          : `Direktversand im Browser blockiert oder offline. Klicken Sie unten auf „Per E-Mail an ${CONTACT_EMAIL}“, um Ihre Anfrage abzuschließen:`,
-        mailtoHref,
+        status: 'error',
+        summary:
+          'Die Anfrage konnte aktuell leider nicht direkt übermittelt werden. Bitte versuchen Sie es in einem Moment erneut.',
         plainText,
       });
     } finally {
-      if (hardTimerId !== undefined) {
-        window.clearTimeout(hardTimerId);
+      if (timerId !== undefined) {
+        window.clearTimeout(timerId);
       }
       setSubmitting(false);
     }
@@ -201,15 +179,7 @@ export function FeasibilitySection({ onOpenPrivacy }: FeasibilitySectionProps) {
               </li>
               <li className="flex items-center gap-2.5">
                 <Check className="w-4 h-4 text-eng-cyan shrink-0" aria-hidden="true" />
-                <span>
-                  Direkter E-Mail-Kontakt:{' '}
-                  <a
-                    href={`mailto:${CONTACT_EMAIL}`}
-                    className="text-eng-cyan hover:underline font-medium"
-                  >
-                    {CONTACT_EMAIL}
-                  </a>
-                </span>
+                <span>Direkte Rückmeldung durch unser Engineering-Team</span>
               </li>
             </ul>
           </div>
@@ -324,8 +294,7 @@ export function FeasibilitySection({ onOpenPrivacy }: FeasibilitySectionProps) {
               </div>
 
               <p className="text-xs text-eng-muted leading-relaxed">
-                Hinweis zur Datenverarbeitung: Ihre Angaben werden zur Bearbeitung Ihrer B2B-Anfrage an{' '}
-                <span className="font-medium text-eng-navy">{CONTACT_EMAIL}</span> übermittelt. Weitere Informationen finden Sie in unserer{' '}
+                Hinweis zur Datenverarbeitung: Ihre Angaben werden ausschließlich zur Bearbeitung Ihrer B2B-Anfrage an unser Engineering-Team übermittelt. Weitere Informationen finden Sie in unserer{' '}
                 <button
                   type="button"
                   onClick={onOpenPrivacy}
@@ -354,14 +323,7 @@ export function FeasibilitySection({ onOpenPrivacy }: FeasibilitySectionProps) {
                   }`}
                 >
                   <p className="font-medium leading-relaxed">{submitted.summary}</p>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <a
-                      href={submitted.mailtoHref}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-eng-navy hover:bg-slate-800 text-white font-semibold transition-colors"
-                    >
-                      <Mail className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Per E-Mail an {CONTACT_EMAIL}</span>
-                    </a>
+                  {submitted.status === 'error' && (
                     <button
                       type="button"
                       onClick={handleCopy}
@@ -370,7 +332,7 @@ export function FeasibilitySection({ onOpenPrivacy }: FeasibilitySectionProps) {
                       <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{copied ? 'Kopiert' : 'Anfragetext kopieren'}</span>
                     </button>
-                  </div>
+                  )}
                 </div>
               )}
             </form>
