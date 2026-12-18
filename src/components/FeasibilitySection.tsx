@@ -83,12 +83,11 @@ export function FeasibilitySection({ onOpenPrivacy }: FeasibilitySectionProps) {
         },
         body: JSON.stringify({
           _subject: subject,
-          _replyto: cleanEmail,
+          email: cleanEmail,
           _captcha: 'false',
           _template: 'table',
           Unternehmen: cleanCompany,
           Ansprechpartner: cleanName,
-          Email: cleanEmail,
           Branche: sector,
           Schwerpunkte: focusList,
           Nachricht: cleanMessage,
@@ -97,6 +96,7 @@ export function FeasibilitySection({ onOpenPrivacy }: FeasibilitySectionProps) {
 
       const data = (await response.json().catch(() => null)) as {
         success?: string | boolean;
+        message?: string;
       } | null;
 
       if (response.ok && (data?.success === 'true' || data?.success === true)) {
@@ -112,10 +112,19 @@ export function FeasibilitySection({ onOpenPrivacy }: FeasibilitySectionProps) {
         setSector(SECTORS[0]);
         setSelectedFocus([FOCUS_AREAS[0]]);
         setMessage('');
+      } else if (data?.message && data.message.toLowerCase().includes('activat')) {
+        setSubmitted({
+          status: 'fallback',
+          summary: `Erstaktivierung erforderlich: FormSubmit hat einen Aktivierungslink an ${CONTACT_EMAIL} gesendet (bitte auch Spam/Unbekannt-Ordner prüfen und einmalig bestätigen). Alternativ können Sie die Anfrage sofort per E-Mail-Programm absenden:`,
+          mailtoHref,
+          plainText,
+        });
       } else {
         setSubmitted({
           status: 'fallback',
-          summary: `Die automatische Zustellung an ${CONTACT_EMAIL} konnte nicht bestätigt werden. Bitte senden Sie Ihre Anfrage direkt per E-Mail-Programm ab:`,
+          summary: `Die automatische Zustellung an ${CONTACT_EMAIL} konnte nicht bestätigt werden${
+            data?.message ? ` (${data.message})` : ''
+          }. Bitte senden Sie Ihre Anfrage direkt per E-Mail-Programm ab:`,
           mailtoHref,
           plainText,
         });

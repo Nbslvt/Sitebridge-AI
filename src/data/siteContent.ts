@@ -282,7 +282,7 @@ export const LEGAL_TEXTS: Record<LegalDocType, LegalDocument> = {
       {
         heading: 'Kontaktaufnahme (§ 5 Abs. 1 Nr. 2 DDG)',
         lines: [
-          'E-Mail: kontakt@sitebridge-ai.de',
+          'E-Mail: sukram@gmx-topmail.de',
           'Unmittelbare elektronische Kontaktaufnahme: Über das Anfrageformular „Machbarkeitsbewertung anfragen“ auf dieser Website',
         ],
       },
@@ -327,7 +327,7 @@ export const LEGAL_TEXTS: Record<LegalDocType, LegalDocument> = {
           'SiteBridge AI UG (haftungsbeschränkt)',
           'Lindentalweg 16, 44388 Dortmund, Deutschland',
           'Vertreten durch die Geschäftsführer: Michael Heine, Markus Lechthaler',
-          'E-Mail: kontakt@sitebridge-ai.de · Handelsregister: Amtsgericht Dortmund, HRB 39206',
+          'E-Mail: sukram@gmx-topmail.de · Handelsregister: Amtsgericht Dortmund, HRB 39206',
         ],
       },
       {
