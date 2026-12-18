@@ -75,7 +75,7 @@ export function FeasibilitySection({ onOpenPrivacy }: FeasibilitySectionProps) {
     setCopied(false);
 
     const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 8000);
+    let hardTimerId: number | undefined;
 
     try {
       const formData = new FormData();
@@ -89,21 +89,34 @@ export function FeasibilitySection({ onOpenPrivacy }: FeasibilitySectionProps) {
       formData.append('Schwerpunkte', focusList);
       formData.append('Nachricht', cleanMessage);
 
-      const response = await fetch(FORMSUBMIT_ENDPOINT, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-        },
-        body: formData,
-        signal: controller.signal,
+      const submitRequest = async () => {
+        const response = await fetch(FORMSUBMIT_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json',
+          },
+          body: formData,
+          signal: controller.signal,
+        });
+
+        const data = (await response.json().catch(() => null)) as {
+          success?: string | boolean;
+          message?: string;
+        } | null;
+
+        return { ok: response.ok, data };
+      };
+
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        hardTimerId = window.setTimeout(() => {
+          controller.abort();
+          reject(new Error('REQUEST_TIMEOUT'));
+        }, 4000);
       });
 
-      const data = (await response.json().catch(() => null)) as {
-        success?: string | boolean;
-        message?: string;
-      } | null;
+      const { ok, data } = await Promise.race([submitRequest(), timeoutPromise]);
 
-      if (response.ok && (data?.success === 'true' || data?.success === true)) {
+      if (ok && (data?.success === 'true' || data?.success === true)) {
         setSubmitted({
           status: 'sent',
           summary: `Vielen Dank, ${cleanName} (${cleanCompany}). Ihre Anfrage wurde direkt an ${CONTACT_EMAIL} gesendet.`,
@@ -134,17 +147,21 @@ export function FeasibilitySection({ onOpenPrivacy }: FeasibilitySectionProps) {
         });
       }
     } catch (error) {
-      const isTimeout = error instanceof DOMException && error.name === 'AbortError';
+      const isTimeout =
+        (error instanceof Error && error.message === 'REQUEST_TIMEOUT') ||
+        (error instanceof DOMException && error.name === 'AbortError');
       setSubmitted({
         status: 'fallback',
         summary: isTimeout
-          ? `Der Mail-Dienst antwortet aktuell verzögert (Zeitüberschreitung). Klicken Sie direkt auf „Per E-Mail an ${CONTACT_EMAIL}“, um Ihre Anfrage ohne Wartezeit abzusenden:`
+          ? `Der Mail-Dienst (FormSubmit) antwortet aktuell verzögert. Klicken Sie direkt auf „Per E-Mail an ${CONTACT_EMAIL}“, um Ihre Anfrage sofort abzusenden:`
           : `Direktversand im Browser blockiert oder offline. Klicken Sie unten auf „Per E-Mail an ${CONTACT_EMAIL}“, um Ihre Anfrage abzuschließen:`,
         mailtoHref,
         plainText,
       });
     } finally {
-      window.clearTimeout(timeoutId);
+      if (hardTimerId !== undefined) {
+        window.clearTimeout(hardTimerId);
+      }
       setSubmitting(false);
     }
   };
