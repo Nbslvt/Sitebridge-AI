@@ -74,24 +74,28 @@ export function FeasibilitySection({ onOpenPrivacy }: FeasibilitySectionProps) {
     setSubmitting(true);
     setCopied(false);
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 8000);
+
     try {
+      const formData = new FormData();
+      formData.append('_subject', subject);
+      formData.append('email', cleanEmail);
+      formData.append('_captcha', 'false');
+      formData.append('_template', 'table');
+      formData.append('Unternehmen', cleanCompany);
+      formData.append('Ansprechpartner', cleanName);
+      formData.append('Branche', sector);
+      formData.append('Schwerpunkte', focusList);
+      formData.append('Nachricht', cleanMessage);
+
       const response = await fetch(FORMSUBMIT_ENDPOINT, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
           Accept: 'application/json',
         },
-        body: JSON.stringify({
-          _subject: subject,
-          email: cleanEmail,
-          _captcha: 'false',
-          _template: 'table',
-          Unternehmen: cleanCompany,
-          Ansprechpartner: cleanName,
-          Branche: sector,
-          Schwerpunkte: focusList,
-          Nachricht: cleanMessage,
-        }),
+        body: formData,
+        signal: controller.signal,
       });
 
       const data = (await response.json().catch(() => null)) as {
@@ -129,14 +133,18 @@ export function FeasibilitySection({ onOpenPrivacy }: FeasibilitySectionProps) {
           plainText,
         });
       }
-    } catch {
+    } catch (error) {
+      const isTimeout = error instanceof DOMException && error.name === 'AbortError';
       setSubmitted({
         status: 'fallback',
-        summary: `Direktversand im Browser blockiert oder offline. Klicken Sie unten auf „Per E-Mail an ${CONTACT_EMAIL} senden“, um Ihre Anfrage abzuschließen:`,
+        summary: isTimeout
+          ? `Der Mail-Dienst antwortet aktuell verzögert (Zeitüberschreitung). Klicken Sie direkt auf „Per E-Mail an ${CONTACT_EMAIL}“, um Ihre Anfrage ohne Wartezeit abzusenden:`
+          : `Direktversand im Browser blockiert oder offline. Klicken Sie unten auf „Per E-Mail an ${CONTACT_EMAIL}“, um Ihre Anfrage abzuschließen:`,
         mailtoHref,
         plainText,
       });
     } finally {
+      window.clearTimeout(timeoutId);
       setSubmitting(false);
     }
   };
