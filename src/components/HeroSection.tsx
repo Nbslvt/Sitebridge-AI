@@ -39,7 +39,7 @@ export function HeroSection({ heroFrame, onOpenLightbox }: HeroSectionProps) {
             </h1>
 
             <p className="text-base sm:text-lg text-eng-muted leading-relaxed max-w-2xl">
-              Hardware-basierte künstliche Intelligenz in Sensoren – deterministisch in Echtzeit vor Ort, autark ohne externe Serveranbindung und strikt konform zu DSGVO Art. 25.
+              Hardware-basierte künstliche Intelligenz in Sensoren – deterministisch in Echtzeit vor Ort, autark ohne externe Serveranbindung und strikt konform zu DSGVO Art. 25. Wir greifen dabei auf bewährte, innovative Technologien zurück, die bereits bei Polizei, öffentlichen Behörden und führenden Unternehmen im Einsatz sind.
             </p>
 
             {/* Unboxed Clean Topic Strip */}

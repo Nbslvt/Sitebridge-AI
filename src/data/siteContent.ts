@@ -265,37 +265,40 @@ export const LEGAL_TEXTS: Record<LegalDocType, LegalDocument> = {
     subtitle: 'Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG) & § 18 Abs. 2 MStV',
     sections: [
       {
-        heading: 'Anbieter / Diensteanbieter (§ 5 Abs. 1 Nr. 1 DDG)',
+        heading: 'Diensteanbieter (§ 5 Abs. 1 Nr. 1 DDG)',
         lines: [
-          'SiteBridge AI [Rechtsform ergänzen, z. B. GmbH / UG (haftungsbeschränkt) / Inhaber]',
-          '[Straße und Hausnummer, z. B. Musterstraße 12]',
-          '[PLZ Ort, Deutschland]',
+          'SiteBridge AI UG (haftungsbeschränkt)',
+          'Lindentalweg 16',
+          '44388 Dortmund',
+          'Deutschland',
         ],
       },
       {
-        heading: 'Vertretungsberechtigte Person(en)',
+        heading: 'Vertretungsberechtigte Geschäftsführer',
         lines: [
-          'Vertreten durch: [Vor- und Nachname der Geschäftsführung / des Inhabers]',
+          'Michael Heine, Markus Lechthaler (jeweils einzelvertretungsberechtigt)',
         ],
       },
       {
         heading: 'Kontaktaufnahme (§ 5 Abs. 1 Nr. 2 DDG)',
         lines: [
           'E-Mail: kontakt@sitebridge-ai.de',
-          'Telefon: [+49 (0) XXX XXXXXXX]',
+          'Unmittelbare elektronische Kontaktaufnahme: Über das Anfrageformular „Machbarkeitsbewertung anfragen“ auf dieser Website',
         ],
       },
       {
-        heading: 'Registereintrag & Umsatzsteuer-ID (§ 5 Abs. 1 Nr. 4 & 6 DDG)',
+        heading: 'Registereintrag (§ 5 Abs. 1 Nr. 4 DDG)',
         lines: [
-          'Handelsregister: [Amtsgericht Ort, HRB XXXXX – falls eingetragen]',
-          'Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: [DE XXXXXXXXX – falls vorhanden]',
+          'Eingetragen im Handelsregister des Amtsgerichts Dortmund',
+          'Registernummer: HRB 39206',
+          'Sitz der Gesellschaft: Dortmund',
         ],
       },
       {
         heading: 'Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV',
         lines: [
-          '[Vor- und Nachname], Anschrift wie oben.',
+          'Michael Heine, Markus Lechthaler',
+          'Lindentalweg 16, 44388 Dortmund',
         ],
       },
       {
@@ -321,8 +324,10 @@ export const LEGAL_TEXTS: Record<LegalDocType, LegalDocument> = {
         heading: '1. Verantwortlicher (Art. 4 Nr. 7 DSGVO)',
         lines: [
           'Verantwortlich für die Datenverarbeitung auf dieser Website ist:',
-          'SiteBridge AI · [Firma / Inhaber, Straße, PLZ Ort, Deutschland]',
-          'E-Mail: kontakt@sitebridge-ai.de · Telefon: [+49 (0) XXX XXXXXXX]',
+          'SiteBridge AI UG (haftungsbeschränkt)',
+          'Lindentalweg 16, 44388 Dortmund, Deutschland',
+          'Vertreten durch die Geschäftsführer: Michael Heine, Markus Lechthaler',
+          'E-Mail: kontakt@sitebridge-ai.de · Handelsregister: Amtsgericht Dortmund, HRB 39206',
         ],
       },
       {
