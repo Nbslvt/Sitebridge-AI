@@ -1,6 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { Check, Copy, Mail } from 'lucide-react';
 
+const CONTACT_EMAIL = 'sukram@gmx-topmail.de';
+const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT_EMAIL}`;
+
 const FOCUS_AREAS = [
   'Vorausschauende Arbeitssicherheit (HSSE)',
   'Wartung (Shop, Sanitär, Technik)',
@@ -20,6 +23,7 @@ interface FeasibilitySectionProps {
 }
 
 interface SubmittedPayload {
+  status: 'sent' | 'fallback';
   summary: string;
   mailtoHref: string;
   plainText: string;
@@ -32,6 +36,7 @@ export function FeasibilitySection({ onOpenPrivacy }: FeasibilitySectionProps) {
   const [sector, setSector] = useState(SECTORS[0]);
   const [selectedFocus, setSelectedFocus] = useState<string[]>([FOCUS_AREAS[0]]);
   const [message, setMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState<SubmittedPayload | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -41,12 +46,12 @@ export function FeasibilitySection({ onOpenPrivacy }: FeasibilitySectionProps) {
     );
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const cleanName = name.trim();
     const cleanCompany = company.trim();
     const cleanEmail = email.trim();
-    if (!cleanName || !cleanCompany || !cleanEmail) return;
+    if (!cleanName || !cleanCompany || !cleanEmail || submitting) return;
 
     const focusList =
       selectedFocus.length > 0 ? selectedFocus.join(', ') : 'Keine Angabe';
@@ -62,22 +67,69 @@ export function FeasibilitySection({ onOpenPrivacy }: FeasibilitySectionProps) {
       `Beschreibung: ${cleanMessage}`,
     ].join('\n');
 
-    const mailtoHref = `mailto:kontakt@sitebridge-ai.de?subject=${encodeURIComponent(
+    const mailtoHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
       subject
     )}&body=${encodeURIComponent(plainText)}`;
 
-    setSubmitted({
-      summary: `Vielen Dank, ${cleanName} (${cleanCompany}). Ihre Anfrage wurde vorbereitet – klicken Sie unten auf „Per E-Mail senden“, um die Anfrage direkt an kontakt@sitebridge-ai.de zu übermitteln.`,
-      mailtoHref,
-      plainText,
-    });
+    setSubmitting(true);
     setCopied(false);
-    setCompany('');
-    setName('');
-    setEmail('');
-    setSector(SECTORS[0]);
-    setSelectedFocus([FOCUS_AREAS[0]]);
-    setMessage('');
+
+    try {
+      const response = await fetch(FORMSUBMIT_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          _subject: subject,
+          _replyto: cleanEmail,
+          _captcha: 'false',
+          _template: 'table',
+          Unternehmen: cleanCompany,
+          Ansprechpartner: cleanName,
+          Email: cleanEmail,
+          Branche: sector,
+          Schwerpunkte: focusList,
+          Nachricht: cleanMessage,
+        }),
+      });
+
+      const data = (await response.json().catch(() => null)) as {
+        success?: string | boolean;
+      } | null;
+
+      if (response.ok && (data?.success === 'true' || data?.success === true)) {
+        setSubmitted({
+          status: 'sent',
+          summary: `Vielen Dank, ${cleanName} (${cleanCompany}). Ihre Anfrage wurde direkt an ${CONTACT_EMAIL} gesendet.`,
+          mailtoHref,
+          plainText,
+        });
+        setCompany('');
+        setName('');
+        setEmail('');
+        setSector(SECTORS[0]);
+        setSelectedFocus([FOCUS_AREAS[0]]);
+        setMessage('');
+      } else {
+        setSubmitted({
+          status: 'fallback',
+          summary: `Die automatische Zustellung an ${CONTACT_EMAIL} konnte nicht bestätigt werden. Bitte senden Sie Ihre Anfrage direkt per E-Mail-Programm ab:`,
+          mailtoHref,
+          plainText,
+        });
+      }
+    } catch {
+      setSubmitted({
+        status: 'fallback',
+        summary: `Direktversand im Browser blockiert oder offline. Klicken Sie unten auf „Per E-Mail an ${CONTACT_EMAIL} senden“, um Ihre Anfrage abzuschließen:`,
+        mailtoHref,
+        plainText,
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleCopy = async () => {
@@ -115,7 +167,15 @@ export function FeasibilitySection({ onOpenPrivacy }: FeasibilitySectionProps) {
               </li>
               <li className="flex items-center gap-2.5">
                 <Check className="w-4 h-4 text-eng-cyan shrink-0" aria-hidden="true" />
-                <span>Direkte Rückmeldung durch unser Engineering-Team</span>
+                <span>
+                  Direkter E-Mail-Kontakt:{' '}
+                  <a
+                    href={`mailto:${CONTACT_EMAIL}`}
+                    className="text-eng-cyan hover:underline font-medium"
+                  >
+                    {CONTACT_EMAIL}
+                  </a>
+                </span>
               </li>
             </ul>
           </div>
@@ -230,7 +290,8 @@ export function FeasibilitySection({ onOpenPrivacy }: FeasibilitySectionProps) {
               </div>
 
               <p className="text-xs text-eng-muted leading-relaxed">
-                Hinweis zur Datenverarbeitung: Ihre Angaben werden ausschließlich zur Bearbeitung Ihrer B2B-Anfrage verwendet. Weitere Informationen finden Sie in unserer{' '}
+                Hinweis zur Datenverarbeitung: Ihre Angaben werden zur Bearbeitung Ihrer B2B-Anfrage an{' '}
+                <span className="font-medium text-eng-navy">{CONTACT_EMAIL}</span> übermittelt. Weitere Informationen finden Sie in unserer{' '}
                 <button
                   type="button"
                   onClick={onOpenPrivacy}
@@ -243,15 +304,20 @@ export function FeasibilitySection({ onOpenPrivacy }: FeasibilitySectionProps) {
 
               <button
                 type="submit"
-                className="w-full py-3 px-5 rounded-lg bg-eng-blue hover:bg-blue-700 text-white font-semibold text-sm transition-colors"
+                disabled={submitting}
+                className="w-full py-3 px-5 rounded-lg bg-eng-blue hover:bg-blue-700 disabled:opacity-60 text-white font-semibold text-sm transition-colors"
               >
-                Machbarkeitsbewertung unverbindlich anfragen
+                {submitting ? 'Anfrage wird gesendet...' : 'Machbarkeitsbewertung unverbindlich anfragen'}
               </button>
 
               {submitted && (
                 <div
                   role="status"
-                  className="p-4 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs space-y-3"
+                  className={`p-4 rounded-lg border text-xs space-y-3 ${
+                    submitted.status === 'sent'
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                      : 'bg-amber-50 border-amber-200 text-amber-950'
+                  }`}
                 >
                   <p className="font-medium leading-relaxed">{submitted.summary}</p>
                   <div className="flex flex-wrap items-center gap-2">
@@ -260,12 +326,12 @@ export function FeasibilitySection({ onOpenPrivacy }: FeasibilitySectionProps) {
                       className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-eng-navy hover:bg-slate-800 text-white font-semibold transition-colors"
                     >
                       <Mail className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Per E-Mail senden</span>
+                      <span>Per E-Mail an {CONTACT_EMAIL}</span>
                     </a>
                     <button
                       type="button"
                       onClick={handleCopy}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-emerald-300 bg-white hover:bg-emerald-100 text-emerald-950 font-semibold transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-eng-border bg-white hover:bg-eng-slate text-eng-navy font-semibold transition-colors"
                     >
                       <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{copied ? 'Kopiert' : 'Anfragetext kopieren'}</span>

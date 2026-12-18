@@ -353,8 +353,8 @@ export const LEGAL_TEXTS: Record<LegalDocType, LegalDocument> = {
       {
         heading: '5. Kontaktaufnahme & Machbarkeitsbewertung (Art. 6 Abs. 1 lit. b / f DSGVO)',
         lines: [
-          'Wenn Sie uns über das Formular „Technische Machbarkeitsbewertung anfragen“ oder per E-Mail kontaktieren, werden Ihre angegebenen Daten (Unternehmen, Ansprechpartner, geschäftliche E-Mail, Branche, gewählte Schwerpunkte und Beschreibung) zur Bearbeitung Ihrer Anfrage und zur Anbahnung einer Geschäftsbeziehung verarbeitet.',
-          'Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen) bzw. Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Beantwortung geschäftlicher Anfragen). Die Daten werden gelöscht, sobald sie für die Erreichung des Zweckes nicht mehr erforderlich sind und keine gesetzlichen Aufbewahrungsfristen entgegenstehen.',
+          'Wenn Sie uns über das Formular „Technische Machbarkeitsbewertung anfragen“ oder per E-Mail an sukram@gmx-topmail.de kontaktieren, werden Ihre angegebenen Daten (Unternehmen, Ansprechpartner, geschäftliche E-Mail, Branche, gewählte Schwerpunkte und Beschreibung) zur Bearbeitung Ihrer Anfrage und zur Anbahnung einer Geschäftsbeziehung verarbeitet.',
+          'Für den technischen Versand des statischen Webformulars per E-Mail nutzen wir den Formular-Zustelldienst FormSubmit (formsubmit.co), der die Eingaben verschlüsselt an unsere Kontaktadresse weiterleitet. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen) bzw. Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Beantwortung geschäftlicher Anfragen). Die Daten werden gelöscht, sobald sie für die Erreichung des Zweckes nicht mehr erforderlich sind und keine gesetzlichen Aufbewahrungsfristen entgegenstehen.',
         ],
       },
       {
